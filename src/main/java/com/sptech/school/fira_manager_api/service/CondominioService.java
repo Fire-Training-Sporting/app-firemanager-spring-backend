@@ -46,6 +46,9 @@ public class CondominioService {
                 .collect(Collectors.toList());
     }
 
+    @Cacheable(cacheNames = "condominios",
+            key = "'pag:' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #campo + ':' + #busca",
+            condition = "#busca == null || #busca.isBlank()")
     public PaginaResponse<CondominioResponse> obterCondominios(Pageable pageable, String campo, String busca) {
         String campoBusca = campo == null || campo.isBlank() ? "nome" : campo;
         String termo = busca == null || busca.isBlank() ? null : busca.trim().toLowerCase(Locale.ROOT);
@@ -63,7 +66,7 @@ public class CondominioService {
                 switch (campoBusca) {
                     case "id" -> predicates.add(criteriaBuilder.like(root.get("id").as(String.class), padrao));
                     case "logradouro" -> predicates.add(criteriaBuilder.like(
-                            criteriaBuilder.lower(root.get("rua")), padrao));
+                            criteriaBuilder.lower(root.get("logradouro")), padrao));
                         case "cep" -> {
                         String cepBusca = termo.replaceAll("\\D", "");
                         if (cepBusca.isEmpty()) {
